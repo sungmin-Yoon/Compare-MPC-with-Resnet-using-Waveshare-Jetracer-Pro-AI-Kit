@@ -1,0 +1,39 @@
+# cnnlstm_inference_node defaults (loaded by launch -> rosparam load)
+#
+# v0.3.0 — faithful road_following.ipynb reproduction in ROS (condition 3 & 5):
+#   road_following loop:  x = output[0]
+#                         car.steering = x * STEERING_GAIN + STEERING_BIAS
+#                         car.throttle = 0.15   (constant)
+#   verified-good: STEERING_GAIN=1.5, STEERING_BIAS=0, throttle=0.15.
+#   The jetracer_driver passes car.throttle straight through (×throttle_gain 0.8).
+
+steer_gain:   1.50          # = road_following STEERING_GAIN (your verified value)
+steer_bias:   0.00          # = road_following STEERING_BIAS
+steer_invert: false
+steer_alpha:  0.55
+steer_rate:   0.20
+
+throttle_mode:   0          # 0=fixed (road_following), 1=curvature-schedule
+fixed_throttle:  0.15       # constant car.throttle, exactly like road_following
+v_max:           0.17       # (mode 1) straight  car.throttle
+v_min:           0.12       # (mode 1) sharp     car.throttle
+steer_pen:       0.55
+cte_pen:         0.40
+thr_alpha:       0.35
+thr_rate:        0.03
+
+lookahead_m:     0.35
+lane_width_m:    0.30
+
+conf_min:        0.0
+frame_timeout_s: 0.5
+control_rate:    20.0
+
+# Model — overridable from CLI / launch
+model_type:     "cnn"                 # ResNet18 (road_following). "cnn_lstm" optional.
+model_path:     "$(find cnn_lstm_jetracer)/models/road_following_model.pth"
+model_trt_path: ""                    # if non-empty, load TensorRT instead
+seq_len:        5                     # only used when model_type=cnn_lstm
+use_fp16:       true                  # half precision inference (matches notebook)
+
+image_in:       "/csi_cam_0/image_raw"

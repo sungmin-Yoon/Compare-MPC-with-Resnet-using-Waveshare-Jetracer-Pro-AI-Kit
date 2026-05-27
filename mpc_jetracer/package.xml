@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>mpc_jetracer</name>
+  <version>0.2.0</version>
+  <description>
+    JetRacer Pro AI Kit (Jetson Nano) ROS Melodic MPC self-driving package.
+    HSV -> BEV -> Polyfit -> Lateral MPC (L-BFGS-B + warm-start) -> NvidiaRacecar.
+    v0.2.0 rebuild: ESC dead-band aware driver, lane-width-prior sliding window,
+    white-dashed center-line rejection, physical-units MPC dynamics.
+  </description>
+  <maintainer email="tjwjdgh46@gmail.com">jeongho</maintainer>
+  <maintainer email="y0318sm@gmail.com">seongmin</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>image_transport</depend>
+  <depend>dynamic_reconfigure</depend>
+</package>

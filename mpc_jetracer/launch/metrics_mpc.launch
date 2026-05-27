@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ==========================================================
+       metrics_mpc.launch — attach the UNIFIED metrics observer to the
+       MPC controller.
+
+       The MPC pipeline already runs lane_detection_node (it IS the MPC
+       perception), so /lane/info — the independent classic-CV ruler — is
+       already being published. This launch only adds the observer, which
+       scores the run from that same /lane/info so the numbers are directly
+       comparable with the CNN run (see metrics_cnn.launch).
+
+       Run order:
+         T1 $ roslaunch mpc_jetracer mpc_drive.launch
+         T2 $ rosrun     mpc_jetracer jetracer_driver.py
+         T3 $ roslaunch mpc_jetracer metrics_mpc.launch
+         ...drive a lap, then Ctrl-C T3 to write the CSV + summary.txt
+
+       CSV/summary -> ~/jetracer_metrics/mpc_<timestamp>.csv(.summary.txt)
+  ========================================================== -->
+
+  <arg name="csv_dir"           default="$(env HOME)/jetracer_metrics"/>
+  <arg name="cte_threshold_m"   default="0.05"/>
+  <arg name="latency_target_ms" default="30.0"/>
+  <arg name="print_period"      default="2.0"/>
+  <arg name="lap_topic"         default="/jetracer/lap"/>
+
+  <node pkg="mpc_jetracer" type="metrics_observer_node.py"
+        name="metrics_observer_node" output="screen" respawn="false">
+    <param name="controller"        value="mpc"/>
+    <param name="lane_info"         value="/lane/info"/>
+    <param name="cmd"               value="/jetracer/cmd"/>
+    <param name="mpc_debug"         value="/mpc/debug"/>
+    <param name="lap_topic"         value="$(arg lap_topic)"/>
+    <param name="csv_dir"           value="$(arg csv_dir)"/>
+    <param name="cte_threshold_m"   value="$(arg cte_threshold_m)"/>
+    <param name="latency_target_ms" value="$(arg latency_target_ms)"/>
+    <param name="print_period"      value="$(arg print_period)"/>
+  </node>
+</launch>

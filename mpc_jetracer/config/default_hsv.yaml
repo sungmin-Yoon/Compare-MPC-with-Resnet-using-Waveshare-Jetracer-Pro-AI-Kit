@@ -1,0 +1,54 @@
+# lane_detection_node defaults (loaded by launch -> rosparam load)
+#
+# v0.2.0 — orange-lane / white-dashed-center track tuning
+#   - s_min raised so white center line is rejected on saturation alone
+#   - white_s_max / white_v_min add a HARD mask against bright low-sat pixels
+#   - dilate_vertical>0 reconnects dashed orange segments
+
+# NOTE: 이 CSI 카메라의 화이트밸런스가 트랙의 주황색 테이프를 PINK/MAGENTA 로
+# 기록한다 (BGR median ≈ (157,113,160), HSV H ≈ 140~178). 그래서 hue WRAP-AROUND
+# (h_min > h_max) 로 분홍~빨강 띠를 잡고, 가운데 흰점선(H≈118)은 그 범위에서
+# 자연스럽게 제외된다. 다른 트랙/조명이면 hsv_inspector.py 로 재측정 후 조정.
+h_min: 135
+h_max: 20
+s_min: 40
+s_max: 255
+v_min: 100
+v_max: 220
+
+use_clahe: 1
+min_blob_area: 30
+
+# White rejection — hue wrap 범위에 흰점선(H≈2)이 함께 들어올 수 있어
+# saturation gap 으로 거른다. 측정상 차선 S ≈ 60~150, 흰점선 S ≈ 30~55 라
+# (S<60 AND V>120) 픽셀을 흰색으로 분류하고 마스크에서 제외한다.
+white_s_max: 60
+white_v_min: 120
+
+# Canny edge fusion (condition 2). feature_mode: 0=color, 1=edge, 2=fusion.
+# Canny is restricted to the dilated orange ROI so the grey background and the
+# white dashed center line are not picked up as lane edges.
+feature_mode: 2
+canny_low: 50
+canny_high: 150
+canny_roi_dilate: 15
+
+bev_top_width: 5
+bev_bottom_width: 10
+bev_top_y: 5
+bev_bottom_y: 10
+bev_x_offset: 0
+bev_asym_top: 0
+bev_asym_bot: 0
+
+n_windows: 10
+win_margin: 70
+win_minpix: 25
+
+lookahead_m: 0.35
+lane_width_m: 0.30
+view_depth_m: 0.90
+
+poly_ema_alpha: 0.55
+lost_limit: 12
+dilate_vertical: 7
