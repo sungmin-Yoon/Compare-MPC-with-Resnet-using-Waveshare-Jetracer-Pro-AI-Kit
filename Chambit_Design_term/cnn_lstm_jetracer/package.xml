@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>cnn_lstm_jetracer</name>
+  <version>0.1.0</version>
+  <description>
+    JetRacer Pro AI Kit (Jetson Nano) ROS Melodic deep-learning self-driving package.
+    ResNet18 / ResNet18+LSTM based end-to-end lane following, derived from
+    https://github.com/aadil0405/Nvidia-JetRacer-Pro-AI-kit (interactive_regression /
+    road_following Jupyter notebooks) and re-implemented as ROS nodes.
+
+    Publishes the same /jetracer/cmd interface and a /cnnlstm/debug topic whose
+    field order MATCHES /mpc/debug from mpc_jetracer so that the two controllers
+    can be compared directly with rosbag + the same analysis script.
+  </description>
+  <maintainer email="tjwjdgh46@gmail.com">jeongho</maintainer>
+  <maintainer email="y0318sm@gmail.com">seongmin</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>image_transport</depend>
+  <depend>dynamic_reconfigure</depend>
+</package>

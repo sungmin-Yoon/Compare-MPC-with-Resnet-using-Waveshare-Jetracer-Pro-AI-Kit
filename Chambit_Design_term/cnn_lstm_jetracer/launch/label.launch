@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- ==========================================================
+       label.launch — interactive click-to-label data collection,
+       the ROS equivalent of interactive_regression.ipynb.
+
+       Opens a live OpenCV window; click the apex / look-ahead point on each
+       frame to save it as <root>/<category>/<x>_<y>_<uuid>.jpg — exactly the
+       JetCam XYDataset layout that train_cnn_lstm.py (and the original
+       notebook) load. A DISPLAY is required (HDMI monitor or VNC). For a
+       fully headless rig use collect_data.launch instead.
+
+       roslaunch cnn_lstm_jetracer label.launch \
+           root:=$HOME/cnn_lstm_jetracer/data/road_following
+
+       Controls in the window:
+         left-click = save (labelled at click)   c = next category
+         u = undo last save                       g = toggle grid
+         q / ESC = quit
+  ========================================================== -->
+
+  <arg name="use_gscam"        default="true"/>
+  <arg name="cam_width"        default="640"/>
+  <arg name="cam_height"       default="480"/>
+  <arg name="cam_fps"          default="30"/>
+  <arg name="flip_method"      default="0"/>
+
+  <arg name="root"
+       default="$(env HOME)/cnn_lstm_jetracer/data/road_following"/>
+  <arg name="categories"       default="apex"/>
+  <arg name="save_size"        default="224"/>
+  <arg name="display_scale"    default="2.0"/>
+  <arg name="prepend_timestamp" default="false"
+       doc="true: prepend ROS timestamp for CNN-LSTM sequence training"/>
+  <!-- if false, the labeler opens the CSI camera directly (no camera node) -->
+  <arg name="use_camera_topic" default="true"/>
+
+  <include if="$(arg use_gscam)"
+           file="$(find jetracer)/launch/csi_camera.launch">
+    <arg name="width"       value="$(arg cam_width)"/>
+    <arg name="height"      value="$(arg cam_height)"/>
+    <arg name="fps"         value="$(arg cam_fps)"/>
+    <arg name="flip_method" value="$(arg flip_method)"/>
+  </include>
+
+  <node unless="$(arg use_gscam)"
+        pkg="cnn_lstm_jetracer" type="camera_node.py"
+        name="camera_node" output="screen" respawn="true">
+    <param name="width"       value="$(arg cam_width)"/>
+    <param name="height"      value="$(arg cam_height)"/>
+    <param name="fps"         value="$(arg cam_fps)"/>
+    <param name="flip_method" value="$(arg flip_method)"/>
+    <param name="topic"       value="/csi_cam_0/image_raw"/>
+  </node>
+
+  <node pkg="cnn_lstm_jetracer" type="interactive_label_node.py"
+        name="interactive_label_node" output="screen" respawn="false">
+    <param name="image_in"          value="/csi_cam_0/image_raw"/>
+    <param name="use_camera_topic"  value="$(arg use_camera_topic)"/>
+    <param name="root"              value="$(arg root)"/>
+    <param name="categories"        value="$(arg categories)"/>
+    <param name="save_size"         value="$(arg save_size)"/>
+    <param name="display_scale"     value="$(arg display_scale)"/>
+    <param name="prepend_timestamp" value="$(arg prepend_timestamp)"/>
+  </node>
+</launch>
